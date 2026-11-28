@@ -1,6 +1,6 @@
 {
   "name": "sanjin-film",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "配音驱动的讲解视频剪辑 skill，产出可直接在 OpenFilm Studio 打开的工程",

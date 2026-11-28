@@ -1,25 +1,34 @@
 <!doctype html>
 <!-- 页面模板：复制成 scenes/NN.html 再改。一镜一页。
      必须改：duration、画面内容、ready 里要加载的字体。
-     引用：<iframe src="scenes/NN.html#t=0,<时长>" style="left:0;top:0;width:1080;height:1920">
-     规则：画面只能是 t 的函数；不自播；不出声；不画字幕；资源写 ../assets/ -->
+     引用：<iframe src="scenes/NN.html#t=0,<时长>" style="left:0;top:0;width:<画布宽>;height:<画布高>">
+
+     规则：画面只能是 t 的函数；不自播；不出声；不画字幕；资源写 ../assets/
+
+     画布：不写死尺寸。所有尺寸都用 --u（短边 / 100）算。
+           竖屏 1080×1920 和横屏 1920×1080 的短边都是 1080，--u 都是 10.8px，
+           所以字号、间距一模一样，变的是两侧可用宽度。
+           主内容留在中央正方形安全区里，任何画幅都不被裁。 -->
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1080, height=1920">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>场景</title>
 <style>
+  :root { --u: 10px }   /* 脚本会按短边改写；这是 JS 还没跑起来时的兜底 */
   html, body { margin: 0; height: 100%; overflow: hidden;
     background: #0e0e10; color: #fff;
     font-family: "PingFang SC", "Helvetica Neue", sans-serif;
     -webkit-font-smoothing: antialiased }
+
+  /* --u 由脚本按舞台短边设成 px。下面每个数字都是「短边的百分之几」。 */
   .stage { position: absolute; inset: 0; display: grid; place-content: center;
-    gap: 40px; padding: 120px 96px }
-  .eyebrow { margin: 0; font: 700 32px/1 "Helvetica Neue", sans-serif;
-    letter-spacing: 6px; opacity: .6 }
-  .headline { margin: 0; font-weight: 900; font-size: 132px;
-    line-height: 1.06; letter-spacing: -4px; white-space: pre-line }
-  .desc { margin: 0; font-size: 40px; line-height: 1.5; opacity: .8; white-space: pre-line }
+    gap: calc(3.7 * var(--u)); padding: calc(11.1 * var(--u)) calc(8.9 * var(--u)) }
+  .eyebrow { margin: 0; font: 700 calc(3 * var(--u))/1 "Helvetica Neue", sans-serif;
+    letter-spacing: calc(.56 * var(--u)); opacity: .6 }
+  .headline { margin: 0; font-weight: 900; font-size: calc(12.2 * var(--u));
+    line-height: 1.06; letter-spacing: calc(-.37 * var(--u)); white-space: pre-line }
+  .desc { margin: 0; font-size: calc(3.7 * var(--u)); line-height: 1.5; opacity: .8; white-space: pre-line }
 </style>
 </head>
 <body>
@@ -31,22 +40,29 @@
 </div>
 
 <script type="module">
+// 画布自适应：--u = 短边 / 100。resize 只改布局，不影响时间，不算历史依赖。
+const fit = () => {
+  document.documentElement.style.setProperty('--u', `${Math.min(innerWidth, innerHeight) / 100}px`);
+};
+fit();
+addEventListener('resize', fit);
+
+const u = () => Math.min(innerWidth, innerHeight) / 100;
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const easeOut = (v) => 1 - Math.pow(1 - clamp(v), 3);
 
 window.film = {
-  width: 1080,
-  height: 1920,
+  // 不写 width / height：整屏页面按舞台尺寸布局，改画布不用重画
   duration: 6,
 
   // 字体必须显式加载，document.fonts.ready 不够
-  ready: document.fonts.load('900 132px "PingFang SC"'),
+  ready: document.fonts.load(`900 ${12.2 * u()}px "PingFang SC"`),
 
   frame(t) {
     // 每行按 t 单独计算，不累加、不留历史
     document.querySelectorAll('[data-line]').forEach((node, i) => {
       const q = easeOut((t - 0.15 - i * 0.12) / 0.55);
-      node.style.translate = `0 ${28 * (1 - q)}px`;
+      node.style.translate = `0 ${2.6 * u() * (1 - q)}px`;
       node.style.opacity = String(0.001 + 0.999 * q);
     });
   },

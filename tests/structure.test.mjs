@@ -56,3 +56,22 @@ test('三个 agent 的入口文件都指向 SKILL.md', () => {
     assert.match(text, /SKILL\.md/, `${f} 没有指向 SKILL.md`);
   }
 });
+
+test('skill 不预设画幅与发布平台', () => {
+  const skill = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8');
+  assert.doesNotMatch(skill, /画幅与平台/, '输入里还在要求确认画幅与平台');
+
+  for (const f of ['templates/制作单.md', 'references/02-制作单.md']) {
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.doesNotMatch(text, /^- (画幅|平台)：/m, `${f} 还在预设画幅或平台`);
+  }
+});
+
+test('页面模板不锁画布，按舞台自适应', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'templates/page.html'), 'utf8');
+  assert.doesNotMatch(page, /content="width=1080/, 'viewport 还在写死画布尺寸');
+  assert.doesNotMatch(page, /^\s*width: 1080,/m, 'window.film 还在写死 width');
+  assert.doesNotMatch(page, /^\s*height: 1920,/m, 'window.film 还在写死 height');
+  assert.match(page, /innerWidth/, '页面没有按舞台宽度布局');
+  assert.match(page, /innerHeight/, '页面没有按舞台高度布局');
+});
