@@ -1,0 +1,12 @@
+{
+  "name": "sanjin-film",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "description": "配音驱动的讲解视频剪辑 skill，产出可直接在 OpenFilm Studio 打开的工程",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node tools/check.mjs"
+  },
+  "license": "MIT"
+}

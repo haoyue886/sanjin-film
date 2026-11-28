@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- 页面模板：复制成 scenes/NN.html 再改。一镜一页。
+     必须改：duration、画面内容、ready 里要加载的字体。
+     引用：<iframe src="scenes/NN.html#t=0,<时长>" style="left:0;top:0;width:1080;height:1920">
+     规则：画面只能是 t 的函数；不自播；不出声；不画字幕；资源写 ../assets/ -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>场景</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden;
+    background: #0e0e10; color: #fff;
+    font-family: "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased }
+  .stage { position: absolute; inset: 0; display: grid; place-content: center;
+    gap: 40px; padding: 120px 96px }
+  .eyebrow { margin: 0; font: 700 32px/1 "Helvetica Neue", sans-serif;
+    letter-spacing: 6px; opacity: .6 }
+  .headline { margin: 0; font-weight: 900; font-size: 132px;
+    line-height: 1.06; letter-spacing: -4px; white-space: pre-line }
+  .desc { margin: 0; font-size: 40px; line-height: 1.5; opacity: .8; white-space: pre-line }
+</style>
+</head>
+<body>
+<div class="stage">
+  <p class="eyebrow" id="eyebrow">第一段</p>
+  <h1 class="headline" id="headline">画面只是
+时间函数</h1>
+  <p class="desc" id="desc">同一个 t，永远画同一张图。</p>
+</div>
+
+<script type="module">
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const easeOut = (v) => 1 - Math.pow(1 - clamp(v), 3);
+
+window.film = {
+  width: 1080,
+  height: 1920,
+  duration: 6,
+
+  // 字体必须显式加载，document.fonts.ready 不够
+  ready: document.fonts.load('900 132px "PingFang SC"'),
+
+  frame(t) {
+    // 每行按 t 单独计算，不累加、不留历史
+    document.querySelectorAll('[data-line]').forEach((node, i) => {
+      const q = easeOut((t - 0.15 - i * 0.12) / 0.55);
+      node.style.translate = `0 ${28 * (1 - q)}px`;
+      node.style.opacity = String(0.001 + 0.999 * q);
+    });
+  },
+};
+
+// 没有宿主时自己播（协议 §4），方便直接打开这一页检查
+if (!window.filmHost) {
+  const t0 = performance.now();
+  const loop = () => {
+    const t = (performance.now() - t0) / 1000;
+    window.film.frame(window.film.duration ? t % window.film.duration : t);
+    requestAnimationFrame(loop);
+  };
+  Promise.resolve(window.film.ready).then(loop);
+}
+</script>
+</body>
+</html>
